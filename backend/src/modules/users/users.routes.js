@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import * as controller from './users.controller.js';
+import { updateProfileSchema } from './users.validation.js';
+import { validate } from '../../middleware/validate.js';
+import { authenticate } from '../../middleware/authenticate.js';
+const router = Router();
+router.use(authenticate);
+router.get('/me', controller.getMe);
+router.patch('/me', validate(updateProfileSchema), controller.updateMe);
+export default router;

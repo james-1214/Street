@@ -1,0 +1,1 @@
+Shared utilities: pagination, money helpers, async handlers and safe error classes.\n

@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { slugify, pagination, pageResult } from '../src/utils/http.js';
+import { verifyPaymentSignature } from '../src/config/razorpay.js';
+import crypto from 'node:crypto';
+
+test('creates stable URL-safe slugs', () => assert.equal(slugify('Summer Collection 2026!'), 'summer-collection-2026'));
+test('clamps pagination limits', () => assert.deepEqual(pagination({ page: '-2', limit: '500' }), { page: 1, limit: 100, skip: 0 }));
+test('returns pagination metadata', () => assert.deepEqual(pageResult([], 41, 2, 20).pagination, { page: 2, limit: 20, total: 41, totalPages: 3 }));
+test('verifies Razorpay signatures and rejects tampering', () => {
+  process.env.RAZORPAY_KEY_SECRET = 'unit-test-secret';
+  const signature = crypto.createHmac('sha256', process.env.RAZORPAY_KEY_SECRET).update('order_123|pay_456').digest('hex');
+  assert.equal(verifyPaymentSignature('order_123', 'pay_456', signature), true);
+  assert.equal(verifyPaymentSignature('order_123', 'pay_456', 'invalid'), false);
+  assert.equal(verifyPaymentSignature('order_123', 'pay_456', ''), false);
+  assert.equal(verifyPaymentSignature('order_999', 'pay_456', signature), false);
+});

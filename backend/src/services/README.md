@@ -1,0 +1,1 @@
+Shared integrations: email, payment adapters and image service. Keep domain rules in modules.\n

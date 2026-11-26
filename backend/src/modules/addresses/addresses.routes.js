@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import mongoose from 'mongoose';
+import * as controller from './addresses.controller.js';
+import { createAddressSchema, updateAddressSchema } from './addresses.validation.js';
+import { validate } from '../../middleware/validate.js';
+import { authenticate } from '../../middleware/authenticate.js';
+const router = Router();
+router.use(authenticate);
+router.get('/', controller.list);
+router.post('/', validate(createAddressSchema), controller.create);
+router.patch('/:id', (req, res, next) => mongoose.isValidObjectId(req.params.id) ? next() : res.status(400).json({ success: false, message: 'Invalid address ID' }), validate(updateAddressSchema), controller.update);
+router.delete('/:id', (req, res, next) => mongoose.isValidObjectId(req.params.id) ? next() : res.status(400).json({ success: false, message: 'Invalid address ID' }), controller.remove);
+export default router;
